@@ -29,6 +29,6 @@ RUN mkdir -p data uploads backups logs exports storage \
 USER appuser
 EXPOSE 3001
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
-    CMD-SHELL node -e "require('http').get('http://127.0.0.1:'+(process.env.PORT||3001)+'/api/health',r=>r.statusCode===200?process.exit(0):process.exit(1)).on('error',()=>process.exit(1))"
+    CMD ["sh","-c","node -e \"require('http').get('http://127.0.0.1:'+(process.env.PORT||3001)+'/api/health',r=>r.statusCode===200?process.exit(0):process.exit(1)).on('error',()=>process.exit(1))\""]
 ENTRYPOINT ["/usr/bin/dumb-init","--"]
 CMD ["sh","scripts/start-render.sh"]
