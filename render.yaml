@@ -1,0 +1,56 @@
+# Render Blueprint: Commandor Dev Pack on dev.commandor.my.id
+# Dashboard (Next.js) serves the public port; API stays internal on 3000.
+services:
+  - type: web
+    name: commandor-dev-pack
+    runtime: docker
+    plan: starter
+    region: frankfurt
+    branch: main
+    healthCheckPath: /api/health
+    autoDeploy: true
+    disk:
+      name: data
+      mountPath: /data
+      sizeGB: 5
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: BASE_URL
+        value: https://dev.commandor.my.id
+      - key: WEB_URL
+        value: https://dev.commandor.my.id
+      - key: CORS_ORIGINS
+        value: https://dev.commandor.my.id
+      - key: DOMAINS
+        value: commandor.my.id
+      - key: DEFAULT_DOMAIN
+        value: commandor.my.id
+      - key: DATABASE_PATH
+        value: /data/app.db
+      - key: UPLOAD_DIR
+        value: /data/uploads
+      - key: BACKUP_DIR
+        value: /data/backups
+      - key: LOG_DIR
+        value: /data/logs
+      - key: APP_DEPLOY_DIR
+        value: /data/apps
+      - key: APP_RUNNER
+        value: mock
+      - key: LOCAL_AUTH_ENABLED
+        value: "true"
+      - key: LOCAL_ADMIN_USERNAME
+        value: admin
+      - key: TRUST_PROXY
+        value: "1"
+      - key: JWT_SECRET
+        sync: false
+      - key: SESSION_SECRET
+        sync: false
+      - key: ENCRYPTION_KEY
+        sync: false
+      - key: INCOMING_SECRET
+        sync: false
+      - key: LOCAL_ADMIN_PASSWORD
+        sync: false

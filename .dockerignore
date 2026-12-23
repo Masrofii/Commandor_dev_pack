@@ -1,0 +1,14 @@
+.git
+node_modules
+web/node_modules
+web/.next
+.env
+.env.local
+data
+uploads
+backups
+logs
+exports
+storage
+coverage
+*.log
