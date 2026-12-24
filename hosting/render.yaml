@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: bandit-commandor-host
+    runtime: docker
+    plan: 12c-96g
+    region: frankfurt
+    healthCheckPath: /health
+    disk:
+      name: data
+      mountPath: /data
+      sizeGB: 500
+    envVars:
+      - key: DATA_DIR
+        value: /data
+      - key: SERVICE_HOST
+        value: bandit-commandor-host.onrender.com
+      - key: PUBLIC_HOST
+        value: bandit.commandor.my.id

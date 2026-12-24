@@ -1,0 +1,1 @@
+{"description":"Commandor Host — host many static/Node/Python/custom projects with web VS Code editor, env vars and custom domains","engines":{"node":">=20"},"main":"server.js","name":"commandor-host","private":true,"scripts":{"start":"node server.js","test":"node test/smoke.js"},"version":"1.0.0"}
