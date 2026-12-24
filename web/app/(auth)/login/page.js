@@ -2,7 +2,7 @@
 import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { api } from '../../../lib/api';
-import { saveToken, saveUser, isAuthenticated } from '../../../lib/auth';
+import { saveToken, saveUser, isAuthenticated, clearToken } from '../../../lib/auth';
 import { useTranslation, applyLanguage } from '../../../lib/i18n';
 import { useTheme } from '../../../hooks/useTheme';
 import BrandMark from '../../../components/BrandMark';
@@ -48,12 +48,24 @@ function LoginForm() {
   }, []);
 
   useEffect(() => {
-    if (isAuthenticated()) {
-      router.replace('/');
-      return;
+    const tokenFromUrl = searchParams.get('token');
+    if (isAuthenticated() && !tokenFromUrl) {
+      // A stored token may be stale. Validate it before redirecting to the
+      // dashboard, otherwise a dead token loops / -> 401 -> /login forever.
+      let cancelled = false;
+      api
+        .getDomains()
+        .then(() => {
+          if (!cancelled) router.replace('/');
+        })
+        .catch(() => {
+          if (!cancelled) clearToken();
+        });
+      return () => {
+        cancelled = true;
+      };
     }
 
-    const tokenFromUrl = searchParams.get('token');
     if (tokenFromUrl) {
       handleTokenLogin(tokenFromUrl);
       return;

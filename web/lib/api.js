@@ -22,12 +22,20 @@ async function apiFetch(path, opts = {}) {
     ...opts.headers
   };
   const res = await fetch(`${API_URL}${path}`, { ...opts, headers, credentials: 'include' });
+  const data = await res.json().catch(() => null);
   if (res.status === 401) {
-    localStorage.removeItem('session_token');
-    if (typeof window !== 'undefined') window.location.href = '/login';
+    // Auth endpoints return meaningful errors (e.g. "Invalid username or
+    // password" on login). Surface those instead of masking every 401 as an
+    // expired session, and never redirect away from the login attempt.
+    if (path.startsWith('/api/auth/')) {
+      throw new Error(data?.error || `API error ${res.status}`);
+    }
+    try { localStorage.removeItem('session_token'); } catch {}
+    if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+      window.location.href = '/login';
+    }
     throw new Error('Session expired');
   }
-  const data = await res.json().catch(() => null);
   if (!res.ok) throw new Error(data?.error || `API error ${res.status}`);
   return data;
 }
